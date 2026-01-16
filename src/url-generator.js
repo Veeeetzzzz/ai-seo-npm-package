@@ -50,32 +50,32 @@ export class URLSchemaGenerator {
     }
 
     try {
-      // TODO: Step 2 - Fetch HTML content
+      // Step 2: Fetch HTML content from the URL
       const html = await this._fetchHTML(url, options.fetchOptions);
       
-      // TODO: Step 3 - Parse HTML and extract metadata
+      // Step 3: Parse HTML and extract metadata
       const parsed = await this._parseHTML(html, url);
       
-      // TODO: Step 4 - Detect probable schema types
+      // Step 4: Detect probable schema types based on content
       const detected = await this._detectSchemaTypes(parsed, options.targetTypes);
       
-      // TODO: Step 5 - Extract structured data
+      // Step 5: Extract structured data into schemas
       const schemas = await this._extractSchemas(parsed, detected);
       
-      // TODO: Step 6 - Apply AI optimizers (if requested)
+      // Step 6: Apply AI optimizers if requested
       let optimizedSchemas = schemas;
       if (options.optimizeFor && options.optimizeFor.length > 0) {
-        optimizedSchemas = await this._applyOptimizers(schemas, options.optimizeFor);
+        optimizedSchemas = await this._applyOptimizers(schemas, options.optimizeFor, options);
       }
       
-      // TODO: Step 7 - Validate with Google (if requested)
+      // Step 7: Validate with Google if requested
       let validation = null;
       if (options.validateWithGoogle) {
         // Will integrate with GoogleValidator in Phase 2
         validation = { pending: true };
       }
       
-      // Step 8 - Generate suggestions
+      // Step 8: Generate suggestions
       const suggestions = this._generateSuggestions(schemas, parsed);
       
       const result = {
@@ -379,9 +379,10 @@ export class URLSchemaGenerator {
    * Apply AI optimizers to schemas
    * @private
    */
-  static async _applyOptimizers(schemas, optimizers) {
+  static async _applyOptimizers(schemas, optimizers, options = {}) {
     // Import AI optimizer from main package
     const { AI } = await import('../index.js');
+    const verbose = options.verbose === true;
     
     const optimizedSchemas = [];
     
@@ -397,7 +398,10 @@ export class URLSchemaGenerator {
         optimizedSchemas.push(optimized);
       } catch (error) {
         // If optimization fails, use original schema
-        console.warn(`Failed to optimize schema: ${error.message}`);
+        /* eslint-disable-next-line no-console */
+        if (verbose) {
+          console.warn(`[ai-seo] Failed to optimize schema: ${error.message}`);
+        }
         optimizedSchemas.push(schema);
       }
     }
@@ -486,9 +490,17 @@ export class URLSchemaGenerator {
   }
 }
 
-// Helper function for debugging
+/**
+ * Debug logging utility for development and troubleshooting
+ * @param {string} message - The message to log
+ * @param {boolean} [enabled=false] - Whether to output the log
+ * @returns {void}
+ * @example
+ * debugLog('Processing URL...', true);
+ */
 export function debugLog(message, enabled = false) {
   if (enabled) {
+    /* eslint-disable-next-line no-console */
     console.log(`[URLSchemaGenerator] ${message}`);
   }
 }
