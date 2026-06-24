@@ -1,6 +1,6 @@
 {
   "name": "ai-seo",
-  "version": "1.12.8",
+  "version": "2.0.0",
   "description": "Small zero-dependency JSON-LD schema utility for browser and server rendering workflows.",
   "main": "index.js",
   "type": "module",
